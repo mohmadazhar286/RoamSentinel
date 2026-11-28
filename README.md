@@ -92,7 +92,7 @@ For staging deployments, run the local deployment gate before promoting an app:
 
 Use `-FailOnWarn` when the staging environment should reject warnings as well
 as blocked verdicts. See
-[Personal protection and staging gate](docs/PERSONAL_PROTECTION_AND_STAGING_GATE.md).
+personal protection and staging gate ([Administrator guide](docs/ADMIN_GUIDE.md)).
 
 For Git repositories hosted on a university VM, install the CodeGate hook
 helper into a bare repository with `Install-CodeGateGitHook.ps1` and run it in
@@ -197,24 +197,25 @@ required and should not be configured to expose this dashboard.
 
 ## Documentation
 
-- [Installation](INSTALL.md)
-- [Architecture](ARCHITECTURE.md)
-- [RSAS v1.0 architecture specification](docs/RSAS-v1.0.md)
-- [Module experience architecture](docs/MODULE_EXPERIENCE_ARCHITECTURE.md)
-- [Broadened product scope](docs/BROADENED_SCOPE.md)
-- [Personal protection and staging gate](docs/PERSONAL_PROTECTION_AND_STAGING_GATE.md)
+Canonical documentation (format v1) is in [`docs`](docs): start at [Documentation index](docs/DOCUMENTATION_INDEX.md).
+
+- [Documentation index](docs/DOCUMENTATION_INDEX.md)
+- [Requirements (SRS)](docs/SRS.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database](docs/DATABASE.md)
+- [API](docs/API.md)
+- [Test plan](docs/TEST_PLAN.md)
+- [Installation](docs/INSTALLATION.md)
+- [Operations](docs/OPERATIONS.md)
+- [Security](docs/SECURITY.md)
+- [User guide](docs/USER_GUIDE.md)
+- [Administrator guide](docs/ADMIN_GUIDE.md)
 - [Offline university VM deployment](docs/OFFLINE_VM_DEPLOYMENT.md)
 - [Offline VM release checklist](docs/OFFLINE_VM_RELEASE_CHECKLIST.md)
-- [Security model](SECURITY_MODEL.md)
-- [Administrator guide](ADMIN_GUIDE.md)
-- [Testing](TESTING.md)
-- [Roadmap](ROADMAP.md)
 - [Changelog](CHANGELOG.md)
 - [License placeholder](LICENSE)
-- [Installer readiness](docs/INSTALLER_READINESS.md)
-- [Commercial readiness review](docs/COMMERCIAL_READINESS_REVIEW.md)
 
-Detailed implementation notes remain under [`docs`](docs).
+Retired design notes and build-pass history are archived outside the repository (see `docs/RETIREMENT.md`).
 
 ## Project Layout
 
