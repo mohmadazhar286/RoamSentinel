@@ -110,6 +110,29 @@ public sealed class ConsoleParityAndModuleTests
     }
 
     [Fact]
+    public void Dashboard_MeetsKeyboardAndTargetSizeBasics()
+    {
+        var css = File.ReadAllText(
+            Path.Combine(RepositoryRoot, "public", "styles.css"));
+        var dashboard = File.ReadAllText(
+            Path.Combine(RepositoryRoot, "public", "index.html"));
+
+        Assert.Contains("outline: 3px solid var(--accent);", css);
+        Assert.DoesNotContain("outline: none", css);
+        Assert.DoesNotContain("color-mix(in srgb, var(--accent) 28%", css);
+        Assert.Contains(".skip-link:focus", css);
+        Assert.Contains("button {\n  min-height: 44px;", css.Replace("\r\n", "\n"));
+        Assert.Contains(".module-dropdown {\n  min-height: 44px;", css.Replace("\r\n", "\n"));
+        var body = dashboard.IndexOf("<body>", StringComparison.Ordinal);
+        var firstLink = dashboard.IndexOf("<a ", body, StringComparison.Ordinal);
+        var firstButton = dashboard.IndexOf("<button", body, StringComparison.Ordinal);
+        var firstSelect = dashboard.IndexOf("<select", body, StringComparison.Ordinal);
+        Assert.True(firstLink > body && firstLink < firstButton && firstLink < firstSelect);
+        Assert.Contains("<a class=\"skip-link\" href=\"#main\">", dashboard);
+        Assert.Contains("<main id=\"main\"", dashboard);
+    }
+
+    [Fact]
     public void MobileBridgeView_ExposesOperatorPairingWorkflow()
     {
         var dashboard = File.ReadAllText(
