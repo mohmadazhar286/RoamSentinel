@@ -23,19 +23,32 @@ public sealed class ConsoleParityAndModuleTests
     {
         var css = File.ReadAllText(
             Path.Combine(RepositoryRoot, "public", "styles.css"));
-        var light = GetThemeColor(css, ":root", "--bg");
-        var lightText = GetThemeColor(css, ":root", "--ink");
-        var dark = GetThemeColor(css, "[data-theme=\"dark\"]", "--bg");
-        var darkText = GetThemeColor(
-            css,
-            "[data-theme=\"dark\"]",
-            "--ink");
+        // Accent layer on the devhub shared base: the Sentinel surfaces, text and teal
+        // brand are set for light (:root) and for the explicit dark theme.
+        const string darkSelector = ":root[data-theme=\"dark\"]";
+        var light = GetThemeColor(css, ":root", "--surface");
+        var lightText = GetThemeColor(css, ":root", "--text");
+        var dark = GetThemeColor(css, darkSelector, "--surface");
+        var darkText = GetThemeColor(css, darkSelector, "--text");
 
         Assert.True(Contrast(light, lightText) >= 7);
         Assert.True(Contrast(dark, darkText) >= 7);
+        Assert.True(Contrast(
+            GetThemeColor(css, ":root", "--brand"),
+            GetThemeColor(css, ":root", "--brand-on")) >= 4.5);
+        Assert.True(Contrast(
+            GetThemeColor(css, darkSelector, "--brand"),
+            GetThemeColor(css, darkSelector, "--brand-on")) >= 4.5);
+        Assert.True(Contrast(
+            GetThemeColor(css, ":root", "--brand"),
+            GetThemeColor(css, ":root", "--surface-raised")) >= 4.5);
+        Assert.True(Contrast(
+            GetThemeColor(css, darkSelector, "--brand"),
+            GetThemeColor(css, darkSelector, "--surface-raised")) >= 4.5);
+        Assert.Contains("--action: var(--brand);", css);
         Assert.Contains("prefers-color-scheme: dark", css);
         Assert.DoesNotContain("color: white;", css);
-        Assert.Contains("--radius-lg", css);
+        Assert.Contains("var(--radius-2)", css);
         Assert.Contains("--topbar-bg", css);
         Assert.Contains("backdrop-filter: blur", css);
         Assert.Contains(
@@ -61,7 +74,7 @@ public sealed class ConsoleParityAndModuleTests
         Assert.Contains("Mode: Browser Console", dashboard);
         Assert.Contains("Device Protection Center", dashboard);
         Assert.Contains("RoamSentinel personal protection utility", dashboard);
-        Assert.Contains("styles.css?v=0217", dashboard);
+        Assert.Contains("styles.css?v=0218", dashboard);
         Assert.Contains("aria-label=\"Module workspaces\"", dashboard);
         Assert.Contains("data-view=\"components\"", dashboard);
         Assert.Contains("data-view=\"auditLog\"", dashboard);
@@ -117,10 +130,16 @@ public sealed class ConsoleParityAndModuleTests
         var dashboard = File.ReadAllText(
             Path.Combine(RepositoryRoot, "public", "index.html"));
 
-        Assert.Contains("outline: 3px solid var(--accent);", css);
+        var a11y = File.ReadAllText(
+            Path.Combine(RepositoryRoot, "public", "css", "shared", "a11y.css"));
+
+        // The shared a11y layer owns the focus ring and skip link; the app maps the
+        // ring to its brand colour and keeps it 3px wide.
+        Assert.Contains("outline: 2px solid var(--focus-ring);", a11y);
+        Assert.Contains(".skip-link:focus", a11y);
+        Assert.Contains("--focus-ring: var(--brand);", css);
+        Assert.Contains(":focus-visible {\n  outline-width: 3px;", css.Replace("\r\n", "\n"));
         Assert.DoesNotContain("outline: none", css);
-        Assert.DoesNotContain("color-mix(in srgb, var(--accent) 28%", css);
-        Assert.Contains(".skip-link:focus", css);
         Assert.Contains("button {\n  min-height: 44px;", css.Replace("\r\n", "\n"));
         Assert.Contains(".module-dropdown {\n  min-height: 44px;", css.Replace("\r\n", "\n"));
         var body = dashboard.IndexOf("<body>", StringComparison.Ordinal);
@@ -130,6 +149,52 @@ public sealed class ConsoleParityAndModuleTests
         Assert.True(firstLink > body && firstLink < firstButton && firstLink < firstSelect);
         Assert.Contains("<a class=\"skip-link\" href=\"#main\">", dashboard);
         Assert.Contains("<main id=\"main\"", dashboard);
+    }
+
+    [Fact]
+    public void Dashboard_UsesTheDevhubSharedDesignBase()
+    {
+        var dashboard = File.ReadAllText(
+            Path.Combine(RepositoryRoot, "public", "index.html"));
+        var script = File.ReadAllText(
+            Path.Combine(RepositoryRoot, "public", "app.js"));
+        var shared = Path.Combine(RepositoryRoot, "public", "css", "shared");
+
+        string[] order =
+        [
+            "/css/shared/fonts/fonts.css",
+            "/css/shared/shared-base.css",
+            "/css/shared/a11y.css",
+            "/css/shared/motion.css",
+            "/styles.css",
+            "/css/shared/print.css"
+        ];
+        var positions = order
+            .Select(href => dashboard.IndexOf(href, StringComparison.Ordinal))
+            .ToArray();
+        Assert.All(positions, position => Assert.True(position > 0));
+        Assert.Equal(positions.OrderBy(position => position).ToArray(), positions);
+        Assert.Contains("media=\"print\"", dashboard);
+        Assert.StartsWith(
+            "/* Vendored copy of C:\\dev\\design-systems\\_shared-base\\shared-base.css, devhub shared base 2.2.0",
+            File.ReadAllText(Path.Combine(shared, "shared-base.css")));
+        Assert.True(File.Exists(Path.Combine(shared, "fonts", "dm-sans-latin.woff2")));
+        Assert.DoesNotContain("fonts.googleapis.com", dashboard);
+
+        Assert.Contains("<title>RoamSentinel</title>", dashboard);
+        Assert.Contains("<meta name=\"theme-color\" content=\"#0b6577\">", dashboard);
+        Assert.Contains("rel=\"manifest\" href=\"/manifest.webmanifest\"", dashboard);
+        Assert.True(File.Exists(Path.Combine(RepositoryRoot, "public", "manifest.webmanifest")));
+        foreach (var icon in new[] { "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png" })
+        {
+            Assert.True(File.Exists(Path.Combine(RepositoryRoot, "public", "icons", icon)));
+        }
+
+        // D13: permanent actions use the in-page dialog, never the browser dialogs.
+        Assert.Contains("<dialog id=\"confirmDialog\"", dashboard);
+        Assert.Contains("function askDialog", script);
+        Assert.Contains("dialog.showModal()", script);
+        Assert.DoesNotMatch(@"(?<![\w.])(confirm|alert|prompt)\(", script);
     }
 
     [Fact]
@@ -581,6 +646,13 @@ public sealed class ConsoleParityAndModuleTests
             "public\\index.html",
             "public\\app.js",
             "public\\styles.css",
+            "public\\css\\shared\\shared-base.css",
+            "public\\css\\shared\\a11y.css",
+            "public\\css\\shared\\motion.css",
+            "public\\css\\shared\\print.css",
+            "public\\css\\shared\\fonts\\fonts.css",
+            "public\\css\\shared\\fonts\\dm-sans-latin.woff2",
+            "public\\manifest.webmanifest",
             "scripts\\Invoke-RoamSentinelCodeGateGitHook.ps1",
             "scripts\\Install-CodeGateGitHook.ps1",
             "scripts\\Approve-CodeGateGitHookPolicy.ps1",

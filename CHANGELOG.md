@@ -79,6 +79,20 @@ versioned releases; entries describe the current development baseline.
 
 ### Changed
 
+- Dashboard adopts the devhub shared design base 2.2.0 under the Sentinel
+  tokens: vendored `public/css/shared/` (roles, accessibility, motion, print,
+  self-hosted DM Sans), teal `#0b6577` / `#5cc8d7` as the only interactive
+  colour, flat panels without gradients, grid overlay or drop shadows, 4/8/12 px
+  corners, DM Sans at 300–500, sentence-case labels and one uppercase eyebrow
+  style, no emoji in the workspace selector, and a distinct style for
+  `critical` (it shared the `high` style before)
+- In-page confirmation dialog replaces the browser `confirm()` and `prompt()`
+  for response, firewall, agent, backup, purge, pairing and sync actions;
+  cancelling the review-note dialog now cancels the alert disposition
+- "RS" monogram icon, `theme-color` and web manifest; the page title is
+  "RoamSentinel" on Protect and "Workspace · RoamSentinel" elsewhere
+- Theme toggle, tabs, filters and inputs are at least 44 px tall; row buttons
+  keep a 32 px look with a 44 px hit area
 - RS Console now hosts the complete public dashboard instead of a reduced UI
 - Browser Console and RS Console now use identical API endpoints and features
 - Project, package, and UI identity now use RoamSentinel and RS component names

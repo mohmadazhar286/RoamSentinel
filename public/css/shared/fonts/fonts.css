@@ -1,0 +1,20 @@
+/* Vendored copy of C:\dev\design-systems\_shared-base\fonts\fonts.css, devhub shared base 2.1.0 (2026-12-28).
+   Do not edit here: change the hub source, then refresh this copy in a claimed task. */
+/* devhub shared fonts (D7, D8). Self-hosted: never load fonts from Google or another CDN.
+   Copy this folder into the app (PHP apps: public/assets/css/shared/fonts/) and link fonts.css
+   before shared-base.css. URLs are relative to this file. */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("cormorant-garamond-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 300 500;
+  font-display: swap;
+  src: url("dm-sans-latin.woff2") format("woff2");
+}

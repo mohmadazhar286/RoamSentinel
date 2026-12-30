@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="RoamSentinel">
+  <rect width="512" height="512" rx="112" fill="#0b6577"/>
+  <text x="256" y="256" dy="0.35em" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif"
+        font-size="232" font-weight="500" fill="#ffffff" letter-spacing="-4">RS</text>
+</svg>

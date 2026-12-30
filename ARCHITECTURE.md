@@ -95,7 +95,13 @@ transaction where supported.
 - legacy `/api/*` GET routes: compatibility read models
 
 Static files are served from `public`; no server-side UI business logic exists
-in the dashboard assets.
+in the dashboard assets. The stylesheets are the vendored devhub shared design
+base in `public/css/shared/` (fonts, roles, accessibility, motion, print) plus
+the app's accent layer and components in `public/styles.css`. ASP.NET Core's
+default content-type map already covers `.woff2` (`font/woff2`) and
+`.webmanifest` (`application/manifest+json`), and the Content-Security-Policy in
+`SecurityHeadersMiddleware` (`default-src 'self'`) allows the self-hosted fonts,
+icons and manifest without change.
 
 ## Extensibility Rules
 

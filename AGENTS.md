@@ -6,6 +6,15 @@ Project commands:
 - Lint:  _fill in_
 - Build: `dotnet build .\RoamSentinel.slnx`
 
+## Design (rule added 2026-12-30)
+Dashboard visual tokens come from `C:\dev\design-systems\_shared-base` (vendored, unedited, in
+`public\css\shared\`) plus the Sentinel accent layer at the top of `public\styles.css`; the app's
+record is `C:\dev\design-systems\roamsentinel\DESIGN.md` (decisions D1–D26 in `DECISIONS.md`).
+Use roles and `--radius-*` only (no new hex values outside the accent blocks), DM Sans 300–500, sentence
+case, status as words, 44px targets, no emoji, and `askDialog()`/`confirmAction()` instead of
+`confirm()`/`alert()`/`prompt()`. Refresh the shared copies only in a claimed task. After a UI change run
+`node --check public\app.js` and `devhub design check RoamSentinel` (baseline in `design-baseline.json`).
+
 ## Devhub workflow (multi-agent rules, added 2026-10-03)
 This repo is managed from `C:\dev`. Hub rules: `C:\dev\AGENTS.md`.
 - Source of truth: `C:\dev\apps\RoamSentinel`. Never edit it directly. Claim a scoped task

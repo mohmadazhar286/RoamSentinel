@@ -1,0 +1,86 @@
+/* Vendored copy of C:\dev\design-systems\_shared-base\print.css, devhub shared base 2.1.0 (2026-12-28).
+   Do not edit here: change the hub source, then refresh this copy in a claimed task. */
+/* devhub shared print styles (D25). Link after the app's CSS:
+   <link rel="stylesheet" href=".../shared/print.css" media="print">
+   Hides navigation and controls, prints black on white, shows link targets, and keeps
+   tables and figures from splitting badly. Mark extra screen-only parts with .no-print. */
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm;
+}
+
+@media print {
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  nav, header nav, footer nav, aside, form button, .skip-link, .toast, .no-print,
+  [role="navigation"], [role="search"], [aria-hidden="true"] {
+    display: none !important;
+  }
+
+  main, .container, [class*="wrap"] {
+    max-width: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  a, a:visited {
+    color: #000;
+    text-decoration: underline;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    word-break: break-all;
+  }
+
+  h1, h2, h3, h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Rows, not whole tables: a long table that may not split leaves an empty box behind it. */
+  tr, figure, img, pre, blockquote {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 9pt;
+  }
+
+  /* Cells may wrap at spaces on paper (a number has none, so it stays whole); a nowrap row wider than A4
+     makes the browser shrink the whole page. */
+  th, td {
+    white-space: normal !important;
+    letter-spacing: 0 !important;
+  }
+
+  th, td {
+    border: 0.5pt solid #555;
+    padding: 3pt 5pt;
+  }
+
+  img {
+    max-width: 100% !important;
+  }
+}

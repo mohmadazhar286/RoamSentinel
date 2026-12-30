@@ -275,8 +275,7 @@ function applyTheme(theme) {
   } else {
     document.documentElement.dataset.theme = theme;
   }
-  document.querySelector("#themeToggle").textContent =
-    `Theme: ${theme[0].toUpperCase()}${theme.slice(1)}`;
+  document.querySelector("#themeToggle").textContent = `Theme: ${theme}`;
 }
 
 function cycleTheme() {
@@ -315,6 +314,10 @@ function updateWorkspaceShell() {
   if (titleEl) {
     titleEl.textContent = activeGroup.label || "Device Protection Center";
   }
+  // D4: the home workspace is the app name alone; others are "Workspace · RoamSentinel".
+  document.title = activeGroup.id === "protect" || !activeGroup.label
+    ? "RoamSentinel"
+    : `${activeGroup.label} · RoamSentinel`;
 
   const workbenchEl = document.querySelector(".workbench");
   if (workbenchEl) {
@@ -420,8 +423,8 @@ async function refreshAll() {
     ]);
     const summary = overview.summary;
     els.adminState.textContent = summary.isAdministrator ? "Admin mode" : "Standard mode";
-    els.adminState.style.background =
-      summary.isAdministrator ? "var(--ok-soft)" : "var(--warning-soft)";
+    els.adminState.classList.toggle("pill-ok", summary.isAdministrator);
+    els.adminState.classList.toggle("pill-warning", !summary.isAdministrator);
     els.connectionCount.textContent = summary.connectionCount;
     els.processCount.textContent = summary.processCount;
     els.startupCount.textContent = summary.startupEntryCount;
@@ -813,7 +816,11 @@ function renderMobileDevices(view) {
 }
 
 async function createMobilePairing() {
-  if (!confirm("Create a 10-minute pairing code for an Android companion device?")) return;
+  if (!(await confirmAction({
+    title: "Create a pairing code",
+    message: "Creates a pairing code for an Android companion device. The code expires after 10 minutes.",
+    confirmLabel: "Create code"
+  }))) return;
   const result = await postJson("/api/mobile-bridge/pairing-sessions", {});
   if (result.error) {
     setMessage(result.error, true);
@@ -1735,20 +1742,40 @@ async function quarantineFile(event) {
   event.preventDefault();
   const path = new FormData(event.currentTarget).get("path")?.toString().trim();
   if (!path) return setMessage("Enter an absolute file path.", true);
-  if (!confirm(`Submit this file to Microsoft Defender for a custom scan and remediation?\n\n${path}`)) return;
+  if (!(await confirmAction({
+    title: "Send file to Microsoft Defender",
+    message: "Microsoft Defender runs a custom scan on this file and remediates it if it finds a threat.",
+    detail: path,
+    confirmLabel: "Scan file"
+  }))) return;
   const result = await postJson("/api/actions/quarantine-file", { path });
   setMessage(result.ok ? result.output : result.error, !result.ok);
 }
 
 async function disableStartupItem(item) {
-  if (!confirm(`Disable this startup item and preserve recovery metadata?\n\n${item.name}\n${item.source}`)) return;
+  if (!(await confirmAction({
+    title: "Disable startup item",
+    message: "This item no longer starts with Windows. RoamSentinel keeps its recovery details.",
+    detail: `${item.name}\n${item.source}`,
+    confirmLabel: "Disable item"
+  }))) return;
   const result = await postJson("/api/actions/disable-startup", item);
   setMessage(result.ok ? result.output : result.error, !result.ok);
   refreshAll();
 }
 
 async function setAlertDisposition(alertId, disposition) {
-  const note = prompt("Optional review note:", "") ?? "";
+  const resolving = disposition === "resolve";
+  const answer = await askDialog({
+    title: resolving ? "Resolve alert" : "Mark as false positive",
+    message: resolving
+      ? "Marks this alert as resolved."
+      : "Marks this alert as a false positive.",
+    inputLabel: "Review note (optional)",
+    confirmLabel: resolving ? "Resolve alert" : "Mark false positive"
+  });
+  if (!answer.confirmed) return;
+  const note = answer.value;
   const url = disposition === "resolve"
     ? "/api/actions/resolve-alert"
     : "/api/actions/false-positive";
@@ -1952,14 +1979,26 @@ async function blockIp(event) {
   event.preventDefault();
   const ipAddress = new FormData(event.currentTarget).get("ip")?.toString().trim();
   if (!ipAddress) return setMessage("Enter an IP address to block.", true);
-  if (!confirm(`Add Windows Firewall block rules for ${ipAddress}?`)) return;
+  if (!(await confirmAction({
+    title: "Block IP address",
+    message: "Adds Windows Firewall rules that block this address. You can remove the block later.",
+    detail: ipAddress,
+    confirmLabel: "Block address",
+    danger: true
+  }))) return;
   const result = await postJson("/api/actions/block-ip", { ipAddress });
   setMessage(result.ok ? `Firewall block requested for ${ipAddress}.` : result.error, !result.ok);
   refreshAll();
 }
 
 async function killProcess(processId, name) {
-  if (!confirm(`Stop ${name} (${processId}) and its child processes?`)) return;
+  if (!(await confirmAction({
+    title: "Stop process",
+    message: "Stops this process and its child processes. Unsaved work in them is lost.",
+    detail: `${name} (PID ${processId})`,
+    confirmLabel: "Stop process",
+    danger: true
+  }))) return;
   const result = await postJson("/api/actions/kill-process", { processId });
   setMessage(result.ok ? result.output : result.error, !result.ok);
   refreshAll();
@@ -1968,28 +2007,49 @@ async function killProcess(processId, name) {
 async function updateAgentPolicy(url, path, action) {
   if (!path) return setMessage("Agent path is unavailable.", true);
   const verb = action === "authorize" ? "authorize network access for" : "block network access for";
-  if (!confirm(`Do you want to ${verb} this executable?\n\n${path}`)) return;
+  const authorize = action === "authorize";
+  if (!(await confirmAction({
+    title: authorize ? "Allow network access" : "Block network access",
+    message: `RoamSentinel will ${verb} this executable.`,
+    detail: path,
+    confirmLabel: authorize ? "Allow access" : "Block access",
+    danger: !authorize
+  }))) return;
   const result = await postJson(url, { path });
   setMessage(result.ok ? result.output : result.error, !result.ok);
   refreshAll();
 }
 
 async function enforceAgents() {
-  if (!confirm("Block outbound network access for all detected unapproved agent executables?")) return;
+  if (!(await confirmAction({
+    title: "Block unapproved agents",
+    message: "Blocks outbound network access for every detected agent executable that is not approved.",
+    confirmLabel: "Block agents",
+    danger: true
+  }))) return;
   const result = await postJson("/api/actions/enforce-agent-policy", {});
   setMessage(result.ok ? "Unapproved agent policy enforced." : result.error, !result.ok);
   refreshAll();
 }
 
 async function purgeLogs() {
-  if (!confirm("Purge reviewed RoamSentinel alert/action logs now?")) return;
+  if (!(await confirmAction({
+    title: "Purge reviewed logs",
+    message: "Deletes the reviewed alert and action logs from RoamSentinel. This cannot be undone.",
+    confirmLabel: "Purge logs",
+    danger: true
+  }))) return;
   const result = await postJson("/api/logs/purge", {});
   setMessage(result.ok ? result.output : result.error, !result.ok);
   refreshAll();
 }
 
 async function exportBackup() {
-  if (!confirm("Export a local RoamSentinel database backup now?")) return;
+  if (!(await confirmAction({
+    title: "Export database backup",
+    message: "Saves a backup of the local RoamSentinel database now.",
+    confirmLabel: "Export backup"
+  }))) return;
   setMessage("Preparing backup export...");
   try {
     const response = await fetch("/api/backup/export", {
@@ -2026,7 +2086,12 @@ async function exportBackup() {
 
 async function restoreAgent(path) {
   if (!path) return setMessage("Blocked agent path is unavailable.", true);
-  if (!confirm(`Remove RoamSentinel's agent block for this executable?\n\n${path}`)) return;
+  if (!(await confirmAction({
+    title: "Remove agent block",
+    message: "Removes RoamSentinel's network block for this executable.",
+    detail: path,
+    confirmLabel: "Remove block"
+  }))) return;
   const result = await postJson("/api/actions/unblock-agent", { path });
   setMessage(result.ok ? "Agent block restored." : result.error, !result.ok);
   refreshAll();
@@ -2034,7 +2099,13 @@ async function restoreAgent(path) {
 
 async function blockAgentEgress(path, agentKey) {
   if (!path) return setMessage("Agent path is unavailable.", true);
-  if (!confirm(`Isolate outbound and inbound network access via Windows Firewall for ${agentKey || "this agent"}?\n\n${path}`)) return;
+  if (!(await confirmAction({
+    title: "Isolate agent",
+    message: `Adds Windows Firewall rules that block outbound and inbound network access for ${agentKey || "this agent"}.`,
+    detail: path,
+    confirmLabel: "Isolate agent",
+    danger: true
+  }))) return;
   const result = await postJson("/api/actions/block-agent-egress", { path });
   setMessage(result.ok ? (result.output || "Agent egress network isolated.") : result.error, !result.ok);
   refreshAll();
@@ -2042,7 +2113,12 @@ async function blockAgentEgress(path, agentKey) {
 
 async function unblockAgentEgress(path) {
   if (!path) return setMessage("Agent path is unavailable.", true);
-  if (!confirm(`Restore network access via Windows Firewall for this agent?\n\n${path}`)) return;
+  if (!(await confirmAction({
+    title: "Restore agent network access",
+    message: "Removes the Windows Firewall rules that isolate this agent.",
+    detail: path,
+    confirmLabel: "Restore access"
+  }))) return;
   const result = await postJson("/api/actions/unblock-agent-egress", { path });
   setMessage(result.ok ? (result.output || "Agent network access restored.") : result.error, !result.ok);
   refreshAll();
@@ -2050,7 +2126,12 @@ async function unblockAgentEgress(path) {
 
 async function restoreIp(ipAddress) {
   if (!ipAddress) return setMessage("Blocked IP is unavailable.", true);
-  if (!confirm(`Remove RoamSentinel's Windows Firewall block for ${ipAddress}?`)) return;
+  if (!(await confirmAction({
+    title: "Remove IP block",
+    message: "Removes RoamSentinel's Windows Firewall block for this address.",
+    detail: ipAddress,
+    confirmLabel: "Remove block"
+  }))) return;
   const result = await postJson("/api/actions/unblock-ip", { ipAddress });
   setMessage(result.ok ? `IP block restored for ${ipAddress}.` : result.error, !result.ok);
   refreshAll();
@@ -2131,7 +2212,11 @@ function renderDevOps(summary) {
 }
 
 async function triggerDevOpsSync(action) {
-  if (!confirm(`Run DevHub ${action.toUpperCase()} sync now?`)) return;
+  if (!(await confirmAction({
+    title: "Run DevHub sync",
+    message: `Starts the DevHub ${action} sync now.`,
+    confirmLabel: "Run sync"
+  }))) return;
   const result = await postJson("/api/v1/devops/sync", { action });
   setMessage(result.ok ? (result.output || `DevHub ${action} sync launched.`) : result.error, !result.ok);
   refreshAll();
@@ -2214,7 +2299,7 @@ function reputationClass(reputation) {
 
 function setMessage(message, isError = false) {
   els.actionMessage.textContent = message || "";
-  els.actionMessage.style.color = isError ? "var(--danger)" : "var(--muted)";
+  els.actionMessage.classList.toggle("is-error", Boolean(isError));
 }
 
 function formatTime(value) {
@@ -2250,4 +2335,86 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll("\"", "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+// In-page confirmation dialog (D13: the browser confirm, alert and prompt dialogs are not used).
+// askDialog() opens the shared <dialog id="confirmDialog"> modally: focus stays inside it,
+// Escape or Cancel resolves { confirmed: false }, and focus returns to where it was.
+function askDialog({
+  title,
+  message,
+  detail = "",
+  confirmLabel = "Continue",
+  cancelLabel = "Cancel",
+  danger = false,
+  inputLabel = ""
+}) {
+  const dialog = document.querySelector("#confirmDialog");
+  if (!dialog || typeof dialog.showModal !== "function") {
+    return Promise.resolve({ confirmed: false, value: "" });
+  }
+  const titleEl = dialog.querySelector("#confirmDialogTitle");
+  const messageEl = dialog.querySelector("#confirmDialogMessage");
+  const detailEl = dialog.querySelector("#confirmDialogDetail");
+  const fieldEl = dialog.querySelector("#confirmDialogField");
+  const labelEl = dialog.querySelector("#confirmDialogInputLabel");
+  const inputEl = dialog.querySelector("#confirmDialogInput");
+  const okButton = dialog.querySelector("#confirmDialogOk");
+  const cancelButton = dialog.querySelector("#confirmDialogCancel");
+  const returnFocus = document.activeElement;
+
+  titleEl.textContent = title;
+  messageEl.textContent = message;
+  detailEl.textContent = detail;
+  detailEl.hidden = !detail;
+  fieldEl.hidden = !inputLabel;
+  labelEl.textContent = inputLabel;
+  inputEl.value = "";
+  okButton.textContent = confirmLabel;
+  okButton.classList.toggle("danger", Boolean(danger));
+  cancelButton.textContent = cancelLabel;
+
+  return new Promise((resolve) => {
+    const focusable = () => [...dialog.querySelectorAll("button, input, textarea, select")]
+      .filter((element) => !element.disabled && !element.closest("[hidden]"));
+    const onKeydown = (event) => {
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    const finish = (confirmed) => {
+      dialog.removeEventListener("keydown", onKeydown);
+      dialog.removeEventListener("cancel", onCancel);
+      okButton.removeEventListener("click", onOk);
+      cancelButton.removeEventListener("click", onCancelClick);
+      if (dialog.open) dialog.close();
+      if (returnFocus && typeof returnFocus.focus === "function") returnFocus.focus();
+      resolve({ confirmed, value: confirmed ? inputEl.value.trim() : "" });
+    };
+    const onOk = () => finish(true);
+    const onCancelClick = () => finish(false);
+    const onCancel = (event) => {
+      event.preventDefault();
+      finish(false);
+    };
+    dialog.addEventListener("keydown", onKeydown);
+    dialog.addEventListener("cancel", onCancel);
+    okButton.addEventListener("click", onOk);
+    cancelButton.addEventListener("click", onCancelClick);
+    dialog.showModal();
+    (inputLabel ? inputEl : cancelButton).focus();
+  });
+}
+
+async function confirmAction(options) {
+  return (await askDialog(options)).confirmed;
 }
