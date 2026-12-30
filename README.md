@@ -247,6 +247,30 @@ Retired design notes and build-pass history are archived outside the repository 
 - **RS Control** is the future organization management plane.
 - **RS Insider** provides the user-risk engine.
 
+## Dashboard design
+
+The dashboard (`public/`) uses the devhub shared design base 2.2.0 with the
+RoamSentinel "Sentinel" accent layer. Vendored, unedited copies live in
+`public/css/shared/` (`shared-base.css`, `a11y.css`, `motion.css`, `print.css`
+and the self-hosted DM Sans and Cormorant Garamond fonts) and load before
+`styles.css`; `print.css` loads last for print only. `styles.css` starts with the
+accent layer: teal `#0b6577` (dark `#5cc8d7`) is the only interactive colour, the
+Sentinel cool greys are the surfaces, and status colours come from the shared
+roles. Light, dark and system themes follow `data-theme` on `<html>`.
+
+- Corners use `--radius-1`/`-2`/`-3` (4, 8, 12 px); panels are flat with a
+  hairline border; only the confirmation dialog has a shadow.
+- Labels and headings are in sentence case; `.eyebrow` is the one uppercase
+  style. Status is always a word, with colour repeating it.
+- Permanent or network-changing actions ask through the in-page confirmation
+  dialog (`askDialog()` / `confirmAction()` in `app.js`), never the browser's
+  `confirm()`, `alert()` or `prompt()`.
+- App icon: the "RS" monogram on the brand teal (`public/icons/`,
+  `public/favicon.svg`) with `public/manifest.webmanifest`.
+- Hub record: `design-systems/roamsentinel/DESIGN.md` in devhub. Run
+  `devhub design check RoamSentinel` after a UI change; `design-baseline.json`
+  holds the accepted counts.
+
 ## Operational Notes
 
 - The bind URL is validated as loopback-only.
