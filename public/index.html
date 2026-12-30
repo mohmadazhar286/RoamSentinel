@@ -3,25 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RoamSentinel Personal Protection</title>
-  <link rel="stylesheet" href="/styles.css?v=0217">
+  <title>RoamSentinel</title>
+  <meta name="theme-color" content="#0b6577">
+  <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/shared/fonts/fonts.css?v=0218">
+  <link rel="stylesheet" href="/css/shared/shared-base.css?v=0218">
+  <link rel="stylesheet" href="/css/shared/a11y.css?v=0218">
+  <link rel="stylesheet" href="/css/shared/motion.css?v=0218">
+  <link rel="stylesheet" href="/styles.css?v=0218">
+  <link rel="stylesheet" href="/css/shared/print.css?v=0218" media="print">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="topbar">
     <div class="brand-row">
-      <div class="rs-logo" aria-label="RS logo placeholder">RS</div>
+      <div class="rs-logo" aria-hidden="true">RS</div>
       <div>
         <p class="eyebrow">RoamSentinel personal protection utility</p>
         <h1 id="activeWorkspaceTitle">Device Protection Center</h1>
       </div>
       <div class="module-selector-box">
-        <label for="moduleSelector" class="selector-label">Active Bundle</label>
+        <label for="moduleSelector" class="selector-label">Active bundle</label>
         <select id="moduleSelector" class="module-dropdown">
-          <option value="protect">🛡️ Protect (Device Shield)</option>
-          <option value="govern">🤖 Govern (AI &amp; CodeGate)</option>
-          <option value="devops">🚀 DevOps (Fleet &amp; Sync)</option>
-          <option value="admin">⚙️ Admin (Audit &amp; Config)</option>
+          <option value="protect">Protect (Device Shield)</option>
+          <option value="govern">Govern (AI &amp; CodeGate)</option>
+          <option value="devops">DevOps (fleet &amp; sync)</option>
+          <option value="admin">Admin (audit &amp; config)</option>
         </select>
       </div>
     </div>
@@ -30,7 +39,7 @@
       <span class="pill">Agent: Local Service</span>
       <span id="adminState" class="pill">Admin check</span>
       <span id="updatedAt" class="muted">Waiting for telemetry</span>
-      <button id="themeToggle" class="theme-toggle" type="button">Theme: System</button>
+      <button id="themeToggle" class="theme-toggle" type="button">Theme: system</button>
     </div>
   </header>
 
@@ -62,23 +71,23 @@
     <!-- Govern Bundle KPIs -->
     <section class="metrics bundle-kpis" data-kpi-bundle="govern" aria-label="Govern bundle metrics" hidden>
       <article class="metric">
-        <span>MCP Invocations</span>
+        <span>MCP invocations</span>
         <strong id="kpiMcpTotal">0</strong>
       </article>
       <article class="metric">
-        <span>Blocked Tools</span>
+        <span>Blocked tools</span>
         <strong id="kpiMcpBlocked">0</strong>
       </article>
       <article class="metric">
-        <span>CodeGate Scans</span>
+        <span>CodeGate scans</span>
         <strong id="kpiCodeGateScans">0</strong>
       </article>
       <article class="metric">
-        <span>Gate Violations</span>
+        <span>Gate violations</span>
         <strong id="kpiCodeGateBlocked">0</strong>
       </article>
       <article class="metric">
-        <span>MITRE Detections</span>
+        <span>MITRE detections</span>
         <strong id="kpiMitreEvents">0</strong>
       </article>
     </section>
@@ -86,23 +95,23 @@
     <!-- DevOps Bundle KPIs -->
     <section class="metrics bundle-kpis" data-kpi-bundle="devops" aria-label="DevOps bundle metrics" hidden>
       <article class="metric">
-        <span>Managed Apps</span>
+        <span>Managed apps</span>
         <strong id="kpiDevopsApps">1</strong>
       </article>
       <article class="metric">
-        <span>Push Sync</span>
+        <span>Push sync</span>
         <strong id="kpiDevopsPush">Healthy</strong>
       </article>
       <article class="metric">
-        <span>Pull Sync</span>
+        <span>Pull sync</span>
         <strong id="kpiDevopsPull">Healthy</strong>
       </article>
       <article class="metric">
-        <span>Active Claims</span>
+        <span>Active claims</span>
         <strong id="kpiDevopsClaims">0</strong>
       </article>
       <article class="metric">
-        <span>Active Cycle</span>
+        <span>Active cycle</span>
         <strong id="kpiDevopsCycle">C01</strong>
       </article>
     </section>
@@ -110,30 +119,30 @@
     <!-- Admin Bundle KPIs -->
     <section class="metrics bundle-kpis" data-kpi-bundle="admin" aria-label="Admin bundle metrics" hidden>
       <article class="metric">
-        <span>Companion Devices</span>
+        <span>Companion devices</span>
         <strong id="kpiAdminDevices">0</strong>
       </article>
       <article class="metric">
-        <span>Device Findings</span>
+        <span>Device findings</span>
         <strong id="kpiAdminFindings">0</strong>
       </article>
       <article class="metric">
-        <span>Tracked Apps</span>
+        <span>Tracked apps</span>
         <strong id="kpiAdminApps">0</strong>
       </article>
       <article class="metric">
-        <span>Scheduler Cadence</span>
+        <span>Scheduler cadence</span>
         <strong id="kpiAdminScheduler">Ready</strong>
       </article>
       <article class="metric">
-        <span>Auth Mode</span>
+        <span>Auth mode</span>
         <strong id="kpiAdminAuth">Viewer</strong>
       </article>
     </section>
 
     <section class="workbench">
       <aside class="panel side">
-        <h2>Protection Controls</h2>
+        <h2>Protection controls</h2>
         <form id="operatorForm" class="stack operator-lock">
           <label for="operatorToken">Response authorization</label>
           <div class="inline">
@@ -173,7 +182,7 @@
         </form>
 
         <div class="stack">
-          <label>App Data Access</label>
+          <label>App data access</label>
           <button id="enforceAgents" type="button">Block unapproved apps</button>
         </div>
 
@@ -200,24 +209,24 @@
           </button>
         </nav>
         <nav class="tabs" aria-label="Workspace views">
-          <button class="tab active" data-view="overview" type="button">Posture Overview</button>
+          <button class="tab active" data-view="overview" type="button">Posture overview</button>
           <button class="tab" data-view="alerts" type="button" hidden>Alerts</button>
           <button class="tab" data-view="deviceIntegrity" type="button" hidden>Device Integrity</button>
-          <button class="tab" data-view="malwareGuard" type="button" hidden>Malware Defense</button>
-          <button class="tab" data-view="processes" type="button" hidden>Live Processes</button>
-          <button class="tab" data-view="connections" type="button" hidden>Outbound Flows</button>
-          <button class="tab" data-view="agents" type="button" hidden>AI Agent Governance</button>
-          <button class="tab" data-view="components" type="button" hidden>CodeGate & Supply Chain</button>
+          <button class="tab" data-view="malwareGuard" type="button" hidden>Malware defense</button>
+          <button class="tab" data-view="processes" type="button" hidden>Live processes</button>
+          <button class="tab" data-view="connections" type="button" hidden>Outbound flows</button>
+          <button class="tab" data-view="agents" type="button" hidden>AI agent governance</button>
+          <button class="tab" data-view="components" type="button" hidden>CodeGate & supply chain</button>
           <button class="tab" data-view="mitre" type="button" hidden>MITRE ATT&amp;CK</button>
-          <button class="tab" data-view="threatIntel" type="button" hidden>Threat Intel</button>
-          <button class="tab" data-view="mobileDevices" type="button" hidden>Companion Devices</button>
+          <button class="tab" data-view="threatIntel" type="button" hidden>Threat intel</button>
+          <button class="tab" data-view="mobileDevices" type="button" hidden>Companion devices</button>
           <button class="tab" data-view="appActivity" type="button" hidden>App Activity</button>
-          <button class="tab" data-view="devopsSummary" type="button" hidden>Sync Pulse & Fleet</button>
-          <button class="tab" data-view="devopsClaims" type="button" hidden>Active Worktrees</button>
-          <button class="tab" data-view="devopsCycles" type="button" hidden>Cycles & Reports</button>
-          <button class="tab" data-view="responseHistory" type="button" hidden>Response History</button>
+          <button class="tab" data-view="devopsSummary" type="button" hidden>Sync pulse & fleet</button>
+          <button class="tab" data-view="devopsClaims" type="button" hidden>Active worktrees</button>
+          <button class="tab" data-view="devopsCycles" type="button" hidden>Cycles & reports</button>
+          <button class="tab" data-view="responseHistory" type="button" hidden>Response history</button>
           <button class="tab" data-view="settings" type="button" hidden>Settings</button>
-          <button class="tab" data-view="auditLog" type="button" hidden>Audit Log</button>
+          <button class="tab" data-view="auditLog" type="button" hidden>Audit log</button>
         </nav>
 
         <div id="overview" class="view active">
@@ -247,17 +256,17 @@
             <div><span>Database</span><strong id="overviewDatabase">Checking</strong></div>
           </div>
           <div class="priority-actions">
-            <button type="button" data-jump-view="alerts">Triage Alerts</button>
-            <button type="button" data-jump-view="connections">Who Is Sending Data?</button>
-            <button type="button" data-jump-view="appActivity">Review Apps</button>
-            <button type="button" data-jump-view="malwareGuard">Scan & Malware</button>
+            <button type="button" data-jump-view="alerts">Triage alerts</button>
+            <button type="button" data-jump-view="connections">Who is sending data?</button>
+            <button type="button" data-jump-view="appActivity">Review apps</button>
+            <button type="button" data-jump-view="malwareGuard">Scan & malware</button>
           </div>
         </div>
 
         <div id="components" class="view">
           <div class="component-grid">
             <section>
-              <div class="view-toolbar"><h2>Product Components</h2></div>
+              <div class="view-toolbar"><h2>Product components</h2></div>
               <div class="table-wrap">
                 <table>
                   <thead><tr><th>Component</th><th>Surface</th><th>Status</th><th>Capabilities</th></tr></thead>
@@ -286,7 +295,7 @@
           </form>
           <div id="codeGateResult" class="codegate-result muted">No scan submitted.</div>
           <div class="view-toolbar codegate-audit-toolbar">
-            <h2>CodeGate Audit Review</h2>
+            <h2>CodeGate audit review</h2>
             <div class="button-row">
               <button id="exportCodeGateSubmissions" type="button">Export submissions CSV</button>
               <button id="exportCodeGateGitPushes" type="button">Export git pushes CSV</button>
@@ -324,22 +333,22 @@
           <div id="codeGateDetailPanel" class="codegate-detail muted">
             Select a CodeGate submission or Git push row to review evidence.
           </div>
-          <div class="view-toolbar"><h2>Recent CodeGate Submissions</h2></div>
+          <div class="view-toolbar"><h2>Recent CodeGate submissions</h2></div>
           <div class="table-wrap"><table>
             <thead><tr><th>Time</th><th>Verdict</th><th>Risk</th><th>Source</th><th>Path</th><th>Findings</th><th>Evidence</th></tr></thead>
             <tbody id="codeGateSubmissionsBody"></tbody>
           </table></div>
-          <div class="view-toolbar"><h2>Git Push Traceability</h2></div>
+          <div class="view-toolbar"><h2>Git push traceability</h2></div>
           <div class="table-wrap"><table>
             <thead><tr><th>Time</th><th>Repository</th><th>Branch</th><th>Actor</th><th>Verdict</th><th>Files</th><th>Evidence</th></tr></thead>
             <tbody id="codeGateGitPushesBody"></tbody>
           </table></div>
-          <div class="view-toolbar"><h2>Offline Bundle Freshness</h2></div>
+          <div class="view-toolbar"><h2>Offline bundle freshness</h2></div>
           <div class="table-wrap"><table>
             <thead><tr><th>Imported</th><th>Type</th><th>Name</th><th>Version</th><th>Generated</th><th>Status</th></tr></thead>
             <tbody id="codeGateBundlesBody"></tbody>
           </table></div>
-          <div class="view-toolbar"><h2>Active Dynamic CodeGate Rules</h2></div>
+          <div class="view-toolbar"><h2>Active dynamic CodeGate rules</h2></div>
           <div class="table-wrap"><table>
             <thead><tr><th>Rule ID</th><th>Name</th><th>Severity</th><th>Risk</th><th>Pattern</th><th>Explanation</th><th>Status</th></tr></thead>
             <tbody id="codeGateRulesBody"></tbody>
@@ -348,7 +357,7 @@
 
         <div id="alerts" class="view">
           <div class="view-toolbar">
-            <h2>Triage Queue</h2>
+            <h2>Triage queue</h2>
             <button id="purgeLogs" type="button">Purge reviewed alerts</button>
           </div>
           <div class="table-wrap">
@@ -417,7 +426,7 @@
             </table>
           </div>
           <div class="view-toolbar">
-            <h2>Technique Coverage</h2>
+            <h2>Technique coverage</h2>
           </div>
           <div class="table-wrap">
             <table>
@@ -455,19 +464,19 @@
               </table></div>
             </section>
             <section>
-              <h2>Registry Persistence</h2>
+              <h2>Registry persistence</h2>
               <div class="table-wrap"><table>
                 <thead><tr><th>Hive</th><th>Key</th><th>Name</th><th>Value</th></tr></thead>
                 <tbody id="integrityPersistenceBody"></tbody>
               </table></div>
             </section>
           </div>
-          <div class="view-toolbar"><h2>Installed Software</h2></div>
+          <div class="view-toolbar"><h2>Installed software</h2></div>
           <div class="table-wrap"><table>
             <thead><tr><th>Name</th><th>Version</th><th>Publisher</th><th>Location</th></tr></thead>
             <tbody id="integritySoftwareBody"></tbody>
           </table></div>
-          <div class="view-toolbar"><h2>Monitored Files</h2></div>
+          <div class="view-toolbar"><h2>Monitored files</h2></div>
           <div class="table-wrap"><table>
             <thead><tr><th>Path</th><th>Size</th><th>Modified</th><th>Extension</th></tr></thead>
             <tbody id="integrityFilesBody"></tbody>
@@ -481,7 +490,7 @@
               </table></div>
             </section>
             <section>
-              <h2>Scheduled Tasks</h2>
+              <h2>Scheduled tasks</h2>
               <div class="table-wrap"><table>
                 <thead><tr><th>Task</th><th>State</th><th>Enabled</th><th>Command</th><th>Trigger</th></tr></thead>
                 <tbody id="integrityTasksBody"></tbody>
@@ -490,26 +499,26 @@
           </div>
           <div class="split-tables">
             <section>
-              <h2>Firewall Profiles</h2>
+              <h2>Firewall profiles</h2>
               <div class="table-wrap"><table>
                 <thead><tr><th>Profile</th><th>Enabled</th><th>Inbound</th><th>Outbound</th><th>Notifications</th></tr></thead>
                 <tbody id="integrityFirewallBody"></tbody>
               </table></div>
             </section>
             <section>
-              <h2>Network Listeners</h2>
+              <h2>Network listeners</h2>
               <div class="table-wrap"><table>
                 <thead><tr><th>Protocol</th><th>Local</th><th>PID</th><th>Process</th><th>Path</th></tr></thead>
                 <tbody id="integrityListenersBody"></tbody>
               </table></div>
             </section>
           </div>
-          <div class="view-toolbar"><h2>Integrity Change Events</h2></div>
+          <div class="view-toolbar"><h2>Integrity change events</h2></div>
           <div class="table-wrap"><table>
             <thead><tr><th>Time</th><th>Entity</th><th>Change</th><th>Key</th><th>Explanation</th></tr></thead>
             <tbody id="integrityEventsBody"></tbody>
           </table></div>
-          <div class="view-toolbar"><h2>Device Integrity Findings</h2></div>
+          <div class="view-toolbar"><h2>Device Integrity findings</h2></div>
           <div class="table-wrap"><table>
             <thead><tr><th>Severity</th><th>Status</th><th>Title</th><th>Entity</th><th>Explanation</th></tr></thead>
             <tbody id="integrityFindingsBody"></tbody>
@@ -553,14 +562,14 @@
           </table></div>
           <div class="split-tables">
             <section>
-              <h2>Recent Apps</h2>
+              <h2>Recent apps</h2>
               <div class="table-wrap"><table>
                 <thead><tr><th>Package</th><th>Name</th><th>Version</th><th>Install source</th><th>Risk flags</th></tr></thead>
                 <tbody id="mobileAppsBody"></tbody>
               </table></div>
             </section>
             <section>
-              <h2>Security Findings</h2>
+              <h2>Security findings</h2>
               <div class="table-wrap"><table>
                 <thead><tr><th>Severity</th><th>Category</th><th>Title</th><th>Entity</th><th>Time</th></tr></thead>
                 <tbody id="mobileFindingsBody"></tbody>
@@ -576,7 +585,7 @@
             <section><span>Review unused</span><strong id="appActivityUnusedCount">0</strong></section>
             <section><span>Unused but active</span><strong id="appActivityUnusedActiveCount">0</strong></section>
           </div>
-          <div class="view-toolbar"><h2>Application Activity</h2></div>
+          <div class="view-toolbar"><h2>Application activity</h2></div>
           <div class="table-wrap"><table>
             <thead><tr><th>Recommendation</th><th>Application</th><th>Publisher</th><th>Last use</th><th>Current activity</th><th>Risk</th><th>Reason</th></tr></thead>
             <tbody id="appActivityBody"></tbody>
@@ -590,21 +599,21 @@
             <section><span>Threat history</span><strong id="malwareDetectionCount">0</strong></section>
             <section><span>Suspicious files</span><strong id="malwareSuspiciousFileCount">0</strong></section>
           </div>
-          <div class="view-toolbar"><h2>MalwareGuard Capabilities</h2></div>
+          <div class="view-toolbar"><h2>MalwareGuard capabilities</h2></div>
           <div class="table-wrap"><table>
             <thead><tr><th>Capability</th><th>Status</th><th>Detail</th></tr></thead>
             <tbody id="malwareCapabilitiesBody"></tbody>
           </table></div>
           <div class="split-tables">
             <section>
-              <h2>Defender Threat History</h2>
+              <h2>Defender threat history</h2>
               <div class="table-wrap"><table>
                 <thead><tr><th>Detected</th><th>Threat</th><th>Status</th><th>Resource</th></tr></thead>
                 <tbody id="malwareDetectionsBody"></tbody>
               </table></div>
             </section>
             <section>
-              <h2>Suspicious Files</h2>
+              <h2>Suspicious files</h2>
               <div class="table-wrap"><table>
                 <thead><tr><th>Risk</th><th>Path</th><th>SHA-256</th><th>Reason</th></tr></thead>
                 <tbody id="malwareFilesBody"></tbody>
@@ -630,7 +639,7 @@
           </div>
           <div class="split-tables">
             <section>
-              <h2>Top Memory</h2>
+              <h2>Top memory</h2>
               <div class="table-wrap">
                 <table>
                   <thead><tr><th>Name</th><th>PID</th><th>Working set</th><th>Private</th><th>CPU</th><th>Action</th></tr></thead>
@@ -649,7 +658,7 @@
             </section>
           </div>
           <div class="view-toolbar">
-            <h2>Process Inventory</h2>
+            <h2>Process inventory</h2>
           </div>
           <div class="table-wrap">
             <table>
@@ -685,13 +694,13 @@
           </div>
           <div class="view-toolbar backup-toolbar">
             <div>
-              <h2>Backup and Export</h2>
+              <h2>Backup and export</h2>
               <p class="muted">Export a consistent SQLite snapshot without credentials or API keys.</p>
             </div>
             <button id="exportBackup" type="button" title="Export database backup">Export backup</button>
           </div>
           <div class="view-toolbar">
-            <h2>Detection Rules</h2>
+            <h2>Detection rules</h2>
           </div>
           <div class="table-wrap">
             <table>
@@ -700,7 +709,7 @@
             </table>
           </div>
           <div class="view-toolbar">
-            <h2>Startup Entries</h2>
+            <h2>Startup entries</h2>
           </div>
           <div class="table-wrap">
             <table>
@@ -709,7 +718,7 @@
             </table>
           </div>
           <div class="view-toolbar persistence-heading">
-            <h2>Scheduled Tasks</h2>
+            <h2>Scheduled tasks</h2>
           </div>
           <div class="table-wrap">
             <table>
@@ -719,7 +728,7 @@
           </div>
           <div class="policy-grid">
             <section>
-              <h2>Active Policies</h2>
+              <h2>Active policies</h2>
               <div class="table-wrap">
                 <table>
                   <thead><tr><th>Policy</th><th>Detail</th></tr></thead>
@@ -728,7 +737,7 @@
               </div>
             </section>
             <section>
-              <h2>Authorized Agents</h2>
+              <h2>Authorized agents</h2>
               <div class="table-wrap">
                 <table>
                   <thead><tr><th>Executable path</th></tr></thead>
@@ -737,7 +746,7 @@
               </div>
             </section>
             <section>
-              <h2>Blocked Agents</h2>
+              <h2>Blocked agents</h2>
               <div class="table-wrap">
                 <table>
                   <thead><tr><th>Executable path</th><th>Action</th></tr></thead>
@@ -759,7 +768,7 @@
 
         <div id="agents" class="view">
           <div class="view-toolbar">
-            <h2>AI Agent Governance</h2>
+            <h2>AI agent governance</h2>
           </div>
           <div class="table-wrap">
             <table>
@@ -768,11 +777,11 @@
             </table>
           </div>
           <div class="view-toolbar">
-            <h2>Agent Egress Isolation Rules</h2>
+            <h2>Agent egress isolation rules</h2>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Agent Key</th><th>Executable Path</th><th>Direction</th><th>Action</th><th>Created</th><th>Created By</th><th>Controls</th></tr></thead>
+              <thead><tr><th>Agent key</th><th>Executable path</th><th>Direction</th><th>Action</th><th>Created</th><th>Created by</th><th>Controls</th></tr></thead>
               <tbody id="agentEgressRulesBody"></tbody>
             </table>
           </div>
@@ -783,7 +792,7 @@
             <section><span>Active MCP tools</span><strong id="mcpToolCount">0</strong></section>
           </div>
           <div class="view-toolbar">
-            <h2>Model Context Protocol (MCP) Tool Call Audit</h2>
+            <h2>Model Context Protocol (MCP) tool call audit</h2>
           </div>
           <div class="table-wrap">
             <table>
@@ -795,7 +804,7 @@
 
         <div id="threatIntel" class="view">
           <div class="view-toolbar">
-            <h2>Threat Intelligence</h2>
+            <h2>Threat intelligence</h2>
           </div>
           <form id="threatLookupForm" class="query-bar">
             <input id="threatIndicatorInput" name="indicator" autocomplete="off" placeholder="IP, domain, or SHA-256">
@@ -807,7 +816,7 @@
             <button type="submit">Enrich</button>
           </form>
           <p id="threatLookupResult" class="message" role="status"></p>
-          <div class="view-toolbar"><h2>Provider Status</h2></div>
+          <div class="view-toolbar"><h2>Provider status</h2></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Provider</th><th>Enabled</th><th>Configured</th><th>Indicator types</th></tr></thead>
@@ -824,7 +833,7 @@
         </div>
 
         <div id="responseHistory" class="view">
-          <div class="view-toolbar"><h2>Response History</h2></div>
+          <div class="view-toolbar"><h2>Response history</h2></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Requested</th><th>Action</th><th>Target</th><th>Status</th><th>Actor</th><th>Output/Error</th><th>Before</th><th>After</th></tr></thead>
@@ -834,7 +843,7 @@
         </div>
 
         <div id="auditLog" class="view">
-          <div class="view-toolbar"><h2>Audit Log</h2></div>
+          <div class="view-toolbar"><h2>Audit log</h2></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Entity</th><th>Result</th><th>Detail</th></tr></thead>
@@ -845,10 +854,10 @@
 
         <div id="devopsSummary" class="view">
           <div class="view-toolbar">
-            <h2>DevHub Node &amp; Multi-Machine Sync Pulse</h2>
+            <h2>DevHub node &amp; multi-machine sync pulse</h2>
             <div class="button-row">
-              <button id="triggerPushSync" class="mini-button" type="button">Push Sync Now</button>
-              <button id="triggerPullSync" class="mini-button" type="button">Pull Sync Now</button>
+              <button id="triggerPushSync" class="mini-button" type="button">Push sync now</button>
+              <button id="triggerPullSync" class="mini-button" type="button">Pull sync now</button>
             </div>
           </div>
           <div class="kpi-grid">
@@ -863,7 +872,7 @@
               <small id="devopsLastPush">Waiting</small>
             </article>
             <article class="metric">
-              <span>Pull sync (From Hub)</span>
+              <span>Pull sync (from hub)</span>
               <strong id="devopsPullStatus">Checking...</strong>
               <small id="devopsLastPull">Waiting</small>
             </article>
@@ -874,7 +883,7 @@
             </article>
           </div>
           <div class="view-toolbar">
-            <h2>Source-of-Truth Push Sync Results</h2>
+            <h2>Source-of-truth push sync results</h2>
           </div>
           <div class="table-wrap">
             <table>
@@ -886,7 +895,7 @@
 
         <div id="devopsClaims" class="view">
           <div class="view-toolbar">
-            <h2>Active Agent Worktrees &amp; Scoped Claims</h2>
+            <h2>Active agent worktrees &amp; scoped claims</h2>
           </div>
           <div class="table-wrap">
             <table>
@@ -898,7 +907,7 @@
 
         <div id="devopsCycles" class="view">
           <div class="view-toolbar">
-            <h2>Development Cycles &amp; Daily Markdown Reports</h2>
+            <h2>Development cycles &amp; daily markdown reports</h2>
           </div>
           <div class="split-view">
             <section>
@@ -911,7 +920,7 @@
               </div>
             </section>
             <section>
-              <h3>Recent Generated Reports</h3>
+              <h3>Recent generated reports</h3>
               <ul id="devopsReportsList" class="detail-list"></ul>
             </section>
           </div>
@@ -920,6 +929,20 @@
     </section>
   </main>
 
-  <script src="/app.js?v=0215"></script>
+  <dialog id="confirmDialog" class="confirm-dialog motion-dialog" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogMessage">
+    <h2 id="confirmDialogTitle">Confirm</h2>
+    <p id="confirmDialogMessage"></p>
+    <p id="confirmDialogDetail" class="confirm-detail" hidden></p>
+    <div id="confirmDialogField" class="stack" hidden>
+      <label id="confirmDialogInputLabel" for="confirmDialogInput">Note</label>
+      <textarea id="confirmDialogInput" rows="3"></textarea>
+    </div>
+    <div class="confirm-actions">
+      <button id="confirmDialogCancel" class="secondary" type="button">Cancel</button>
+      <button id="confirmDialogOk" type="button">Continue</button>
+    </div>
+  </dialog>
+
+  <script src="/app.js?v=0218"></script>
 </body>
 </html>

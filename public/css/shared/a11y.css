@@ -1,0 +1,79 @@
+/* Vendored copy of C:\dev\design-systems\_shared-base\a11y.css, devhub shared base 2.1.0 (2026-12-28).
+   Do not edit here: change the hub source, then refresh this copy in a claimed task. */
+/* devhub shared a11y layer v2.1.0 (2026-12-28). Source: C:\dev\design-systems\_shared-base\a11y.css.
+   Needs shared-base.css first (uses --focus-ring, --surface-raised, --text, --target-min, --radius-2).
+   Load order: shared-base.css, a11y.css, motion.css, then the app's own CSS. */
+
+/* 1. Focus: a visible ring for keyboard users on every focusable element. Never set outline: none. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* 2. Skip link: first element in <body>, pointing at the main content (<main id="main">).
+   Markup: <a class="skip-link" href="#main">Skip to main content</a> */
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: calc(-1 * var(--space-12));
+  z-index: 1000;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-2);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-weight: var(--weight-medium, 500); /* D7: DM Sans ships 300-500 */
+  text-decoration: none;
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: var(--space-2);
+}
+
+/* 3. Tap targets: 44px minimum (raise --target-min to 48px in field apps, never lower).
+   Text-sized controls can keep their look by setting min-height: 0 and giving
+   themselves an invisible 44px hit area (position: relative plus an ::after box). */
+button,
+.btn,
+[role="button"],
+a.button,
+select,
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),
+textarea {
+  min-height: var(--target-min);
+}
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* 4. Text only for screen readers. */
+.visually-hidden:not(:focus):not(:active) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 5. Reduced motion: keep state changes, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .skip-link { display: none !important; }
+}

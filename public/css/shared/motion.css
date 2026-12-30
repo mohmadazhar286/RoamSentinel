@@ -1,0 +1,47 @@
+/* Vendored copy of C:\dev\design-systems\_shared-base\motion.css, devhub shared base 2.1.0 (2026-12-28).
+   Do not edit here: change the hub source, then refresh this copy in a claimed task. */
+/* devhub shared motion layer v2.1.0 (2026-12-28). Source: C:\dev\design-systems\_shared-base\motion.css.
+   Needs shared-base.css (--duration-*, --easing-*). Four patterns: dialog, dropdown, toast, row insert.
+   Written for devhub; the patterns are inspired by Transitions.dev (no code copied).
+   Rules: motion explains a change of state, never decorates; enter with --easing-out, leave with
+   --easing-in; nothing longer than --duration-slow; a11y.css turns movement off under
+   prefers-reduced-motion. All patterns are CSS only (no JavaScript needed beyond adding a class). */
+
+/* 1. Dialog: <dialog class="motion-dialog">. Fades and rises 8px; the backdrop fades. */
+dialog.motion-dialog[open] {
+  animation: motion-rise var(--duration-base) var(--easing-out);
+}
+dialog.motion-dialog[open]::backdrop {
+  animation: motion-fade var(--duration-base) var(--easing-out);
+}
+
+/* 2. Dropdown / menu / popover: add .motion-dropdown to the panel. It grows from its top edge.
+   Works for <details class="motion-dropdown"> content and for panels shown by toggling [hidden]. */
+.motion-dropdown:not([hidden]) > :not(summary),
+.motion-dropdown-panel:not([hidden]) {
+  transform-origin: top center;
+  animation: motion-drop var(--duration-fast) var(--easing-out);
+}
+
+/* 3. Toast / flash message: .motion-toast slides in 12px from below and fades.
+   Leaving: add .is-leaving, wait --duration-fast, then remove the element. */
+.motion-toast {
+  animation: motion-toast-in var(--duration-base) var(--easing-out);
+}
+.motion-toast.is-leaving {
+  animation: motion-toast-out var(--duration-fast) var(--easing-in) forwards;
+}
+
+/* 4. Row insert: a new table row or list item gets .motion-row-new. It fades in and its
+   background settles from the info tint to transparent so the eye finds it. */
+.motion-row-new,
+.motion-row-new > td {
+  animation: motion-row-in var(--duration-slow) var(--easing-standard);
+}
+
+@keyframes motion-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes motion-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes motion-drop { from { opacity: 0; transform: scaleY(0.96) translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes motion-toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes motion-toast-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px); } }
+@keyframes motion-row-in { from { opacity: 0; background-color: var(--info-bg); } to { opacity: 1; background-color: transparent; } }
