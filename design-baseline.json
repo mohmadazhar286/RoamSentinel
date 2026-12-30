@@ -9,5 +9,10 @@
     "D19": 1
   },
   "recorded": "2026-12-30",
-  "by": "devhub design check --write-baseline"
+  "by": "devhub design check --write-baseline",
+  "exclude": [
+    "artifacts",
+    "bin",
+    "obj"
+  ]
 }
