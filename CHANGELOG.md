@@ -79,6 +79,7 @@ versioned releases; entries describe the current development baseline.
 
 ### Changed
 
+- The published build is compiled ahead of time (ReadyToRun), so less is left to compile while the service starts
 - Dashboard adopts the devhub shared design base 2.2.0 under the Sentinel
   tokens: vendored `public/css/shared/` (roles, accessibility, motion, print,
   self-hosted DM Sans), teal `#0b6577` / `#5cc8d7` as the only interactive

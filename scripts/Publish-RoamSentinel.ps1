@@ -23,6 +23,8 @@ $arguments = @(
     "--runtime", $Runtime,
     "--output", $outputPath,
     "-p:PublishSingleFile=false",
+    # Compiled ahead of time, so less is left to compile while the service starts.
+    "-p:PublishReadyToRun=true",
     "-p:DebugType=None",
     "-p:DebugSymbols=false",
     "--self-contained", (!$FrameworkDependent).ToString().ToLowerInvariant()
