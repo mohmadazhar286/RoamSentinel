@@ -16,7 +16,8 @@ Day-to-day running of RoamSentinel on its host: start and stop, health checks, s
 ## 2. Components to keep running
 | Component | How it runs | Note |
 |---|---|---|
-| Service `RoamSentinel` | Windows Service, automatic start, restart after 5/15/60 s on failure | `scripts/Install-RoamSentinelService.ps1` |
+| Service `RoamSentinel` | Windows Service, delayed automatic start, restart after 5/15/60 s when it crashes | `scripts/Install-RoamSentinelService.ps1` |
+| Task `RoamSentinel service start` | Runs `sc.exe start RoamSentinel` as SYSTEM 4 minutes after a restart and every 10 minutes, because Windows does not retry a start that timed out. To keep the service stopped, disable it (`Set-Service RoamSentinel -StartupType Disabled`); stopping it lasts 10 minutes at most | `scripts/Set-RoamSentinelServiceStart.ps1` |
 | Scheduler | Background loop every 30 s in the service | `SRS.md` FR-SCH |
 | Device Integrity monitor | Every 300 s | `SRS.md` FR-DI |
 | Management Console | Optional WPF window that shows the same dashboard in WebView2 | `Console/` |
@@ -26,7 +27,7 @@ Telemetry is collected on demand when a page asks (8 s cache), and by the `telem
 ## 3. Start, stop, health
 | Task | Command |
 |---|---|
-| Start / stop / status | `Start-Service RoamSentinel`, `Stop-Service RoamSentinel`, `Get-Service RoamSentinel` |
+| Start / stop / status | `Start-Service RoamSentinel`, `Stop-Service RoamSentinel` (the start task starts it again within 10 minutes; to keep it stopped, run `Set-Service RoamSentinel -StartupType Disabled` first and `.\scripts\Set-RoamSentinelServiceStart.ps1` afterwards), `Get-Service RoamSentinel` |
 | Development run | `.\scripts\start.ps1`, `.\scripts\stop.ps1` |
 | Health check | `GET http://127.0.0.1:5117/api/database/status` (no dedicated health route exists) |
 | Scheduler state | `GET /api/v1/scheduler`, or `RoamSentinel.exe --scheduler-status --json` |
@@ -46,7 +47,7 @@ Source: `appsettings.json:116-128`, `Config/PlatformOptions.cs:149-162`. `Schedu
 
 ## 5. Backup and restore
 - Export: `POST /api/backup/export` (Administrator, dashboard button "Export backup"), or `RoamSentinel.exe --export-backup <dir>`. The ZIP holds a database snapshot and a manifest with a SHA-256.
-- Restore: stop the service, then `RoamSentinel.exe --restore-backup <zip>` (the UI has no restore button; the API route exists). The restore verifies the hash and replaces the database.
+- Restore: disable the service (`Set-Service RoamSentinel -StartupType Disabled`, so the start task cannot start it halfway), stop it, then `RoamSentinel.exe --restore-backup <zip>` (the UI has no restore button; the API route exists). The restore verifies the hash and replaces the database. Then run `.\scripts\Set-RoamSentinelServiceStart.ps1` and start the service.
 - Cautions (R-06): the SHA-256 sits inside the same ZIP, so it detects corruption but not deliberate tampering; the restore does not delete stale `-wal` and `-shm` files (`Database/BackupExportService.cs:189-195`); the export is built in memory (`:29`).
 - Copy backups off the host; they contain process command lines and security evidence.
 - The old guides tell operators to back up `data\roamsentinel.db` in the repository. The live file is under `%ProgramData%\RoamSentinel\data\`.

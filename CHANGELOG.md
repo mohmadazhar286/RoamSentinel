@@ -5,6 +5,11 @@ versioned releases; entries describe the current development baseline.
 
 ## Unreleased
 
+### Fixed
+
+- The service comes back by itself when Windows gives up on its start after a restart of the PC: a scheduled task starts it
+  within 10 minutes. Windows' own recovery settings only cover a crash
+
 ### Added
 
 - RS Console UI expansion with dynamic CodeGate active rules table, agent egress network isolation controls and active firewall rules table, and Model Context Protocol (MCP) tool call audit posture counters and real-time event feed

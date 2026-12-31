@@ -4,6 +4,7 @@ param()
 #Requires -RunAsAdministrator
 $ErrorActionPreference = "Stop"
 if ($PSCmdlet.ShouldProcess("RoamSentinel", "Remove Windows Service")) {
+    & (Join-Path $PSScriptRoot "Set-RoamSentinelServiceStart.ps1") -Remove
     & sc.exe stop RoamSentinel 2>$null
     & sc.exe delete RoamSentinel
     Remove-Item -LiteralPath (

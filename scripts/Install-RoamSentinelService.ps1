@@ -60,6 +60,9 @@ function Clear-InstallDirectory([string]$Path) {
 if ($PSCmdlet.ShouldProcess($destination, "Install RoamSentinel Windows Service")) {
     Stop-RoamSentinelConsoleProcesses
 
+    # The start task must not start the service while its files are being replaced; it is registered again below.
+    & (Join-Path $PSScriptRoot "Set-RoamSentinelServiceStart.ps1") -Remove
+
     $service = Get-Service -Name RoamSentinel -ErrorAction SilentlyContinue
     if ($service -and $service.Status -ne "Stopped") {
         Stop-Service -Name RoamSentinel -Force
@@ -95,6 +98,7 @@ if ($PSCmdlet.ShouldProcess($destination, "Install RoamSentinel Windows Service"
 
     & sc.exe failure RoamSentinel reset= 86400 actions= restart/5000/restart/15000/restart/60000
     if ($LASTEXITCODE -ne 0) { throw "Service recovery configuration failed." }
+    & (Join-Path $PSScriptRoot "Set-RoamSentinelServiceStart.ps1")
     Start-Service -Name RoamSentinel
 
     if ($Profile -ne "AgentOnly") {
