@@ -40,7 +40,7 @@ Run in an elevated PowerShell from the repository folder.
 1. Publish: `.\scripts\Publish-RoamSentinel.ps1 -Profile Workstation` (parameters `-Runtime` default `win-x64`, `-Output`, `-Profile`, `-FrameworkDependent`; `scripts/Publish-RoamSentinel.ps1:2-8`). The profile is written to `install-profile.json`.
 2. Install: `.\scripts\Install-RoamSentinelService.ps1 -PublishDirectory .\artifacts\publish\win-x64 -Profile Workstation`.
    - Default install directory `%ProgramFiles%\RoamSentinel` (`-InstallDirectory`).
-   - The script validates the publish output (`Test-PublishOutput.ps1`), stops running console processes, empties the install directory, copies the files, creates `%ProgramData%\RoamSentinel\{data,logs,config}`, registers the service `RoamSentinel` with automatic start and display name "RoamSentinel Endpoint Security", sets recovery to restart after 5, 15 and 60 seconds, and starts the service (`scripts/Install-RoamSentinelService.ps1:56-98`). It starts before any token exists, so login stays refused until step 3 is done and the service is restarted.
+   - The script validates the publish output (`Test-PublishOutput.ps1`), stops running console processes, empties the install directory, copies the files, creates `%ProgramData%\RoamSentinel\{data,logs,config}`, registers the service `RoamSentinel` with delayed automatic start, the scheduled task `RoamSentinel service start` (`scripts/Set-RoamSentinelServiceStart.ps1`) and display name "RoamSentinel Endpoint Security", sets recovery to restart after 5, 15 and 60 seconds, and starts the service (`scripts/Install-RoamSentinelService.ps1:56-98`). It starts before any token exists, so login stays refused until step 3 is done and the service is restarted.
    - For every profile except `AgentOnly` it also creates the shortcut "RoamSentinel Management Console.lnk" in the all-users Start Menu Programs folder and "RoamSentinel.lnk" on the Public Desktop (`scripts/Install-RoamSentinelService.ps1:100-118`).
 3. Provision tokens (section 5) before the first login.
 4. Restart the service (`Restart-Service RoamSentinel`) so it reads the tokens, and open `http://127.0.0.1:5117`.
@@ -91,7 +91,7 @@ The repository-root `data\` folder holds a legacy 209 MB database that the insta
 Re-run publish and install. The installer empties the install directory but leaves ProgramData; migrations run at start. Take a backup first (`OPERATIONS.md` section 5). To be confirmed by owner: the supported downgrade path (none found; migrations only move forward).
 
 ## 9. Uninstall
-`.\scripts\Uninstall-RoamSentinelService.ps1` (elevated) stops and deletes the service and removes the shortcuts. ProgramData is kept on purpose; delete it manually to remove all data.
+`.\scripts\Uninstall-RoamSentinelService.ps1` (elevated) removes the start task, stops and deletes the service and removes the shortcuts. ProgramData is kept on purpose; delete it manually to remove all data.
 
 ## Open questions
 - To be confirmed by owner: Which account should run the service and how should tokens reach it (Q-02)?
