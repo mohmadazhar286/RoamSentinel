@@ -108,6 +108,53 @@ public sealed class AgentGovernanceServiceTests
         Assert.Equal(10, result.RiskScore);
     }
 
+    [Theory]
+    [InlineData("java", @"C:\Users\AM\AppData\Local\Programs\Temurin17\jdk-17\bin\java.exe")]
+    [InlineData("cmake", @"C:\Users\AM\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe")]
+    public void BuildToolInFolderNamedAfterAnAgent_IsNotAnAgent(
+        string name,
+        string path)
+    {
+        var (service, _) = CreateService();
+        var process = Process(17, name, path) with
+        {
+            CommandLine = $"\"{path}\" " +
+                @"-p C:\dev\wt\app\261230-2123-claude-code-fix --project codex"
+        };
+
+        Assert.False(service.Evaluate(process).IsAgent);
+    }
+
+    [Theory]
+    [InlineData("node", @"C:\Program Files\nodejs\node.exe")]
+    [InlineData("python.exe", @"C:\Python314\python.exe")]
+    [InlineData("uvx", @"C:\Tools\uvx.exe")]
+    public void AgentScriptRunByAScriptHost_IsStillAnAgent(
+        string name,
+        string path)
+    {
+        var (service, _) = CreateService();
+        var process = Process(18, name, path) with
+        {
+            CommandLine = $"\"{path}\" " +
+                @"C:\npm\node_modules\@anthropic-ai\claude-code\cli.js"
+        };
+
+        var result = service.Evaluate(process);
+
+        Assert.True(result.IsAgent);
+        Assert.Equal("Claude Code", result.AgentName);
+    }
+
+    [Fact]
+    public void AgentProgramItself_IsAnAgentWhateverItsCommandLine()
+    {
+        var (service, _) = CreateService();
+
+        Assert.True(service.Evaluate(
+            Process(19, "codex", @"C:\Users\AM\Downloads\codex.exe")).IsAgent);
+    }
+
     [Fact]
     public void Antigravity_FromTrustedGeminiPath_HasLowRisk()
     {
