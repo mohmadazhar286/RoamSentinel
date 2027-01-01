@@ -176,7 +176,10 @@ public sealed class DetectionEngine(
         snapshot.Processes
             .Where(process =>
                 IsPowerShell(process.Name, process.Path) &&
-                HasEncodedCommand(process.CommandLine))
+                HasEncodedCommand(process.CommandLine) &&
+                !OwnPowerShellCommands.IsOwn(
+                    process.ProcessId,
+                    process.CommandLine))
             .Select(process => Finding(
                 rule,
                 snapshot.ObservedAt,

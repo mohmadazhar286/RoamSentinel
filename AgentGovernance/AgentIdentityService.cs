@@ -12,7 +12,11 @@ public sealed class AgentIdentityService(
         string path,
         string commandLine = "")
     {
-        var identity = $"{name} {path} {commandLine}";
+        // A command line names an agent only when the program is a host that runs scripts. For any other program it can
+        // merely mention one: java.exe building in a folder called "...-claude-..." is not Claude.
+        var identity = RunsScripts(name, path)
+            ? $"{name} {path} {commandLine}"
+            : $"{name} {path}";
         var match = repository.GetDefinitions()
             .SelectMany(definition => definition.IdentityMarkers.Select(
                 marker => new { Definition = definition, Marker = marker }))
@@ -53,6 +57,16 @@ public sealed class AgentIdentityService(
                 false,
                 IsSharedHost(path));
     }
+
+    private static readonly string[] ScriptHosts =
+        ["node", "python", "pythonw", "py", "code", "bun", "deno", "uv", "uvx"];
+
+    private static bool RunsScripts(string name, string path) =>
+        new[] { name, Path.GetFileName(path) }
+            .Select(Path.GetFileNameWithoutExtension)
+            .Any(item => ScriptHosts.Contains(
+                item,
+                StringComparer.OrdinalIgnoreCase));
 
     private static bool IsSharedHost(string path)
     {

@@ -40,6 +40,7 @@ public sealed class PowerShellRunner(
         try
         {
             process.Start();
+            OwnPowerShellCommands.Record(process.Id, encodedCommand);
             var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
             var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
             var waitTask = process.WaitForExitAsync(cancellationToken);

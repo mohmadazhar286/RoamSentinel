@@ -7,6 +7,10 @@ versioned releases; entries describe the current development baseline.
 
 ### Fixed
 
+- RoamSentinel no longer reports its own encoded PowerShell checks as an attack. Only the exact process and command it started
+  are excepted; the same command from any other process is still critical
+- A program is no longer taken for an AI agent because its command line mentions one, such as Java building in a folder named
+  after an agent. Command lines still count for programs that run scripts (Node, Python, VS Code, Bun, Deno, uv)
 - The service comes back by itself when Windows gives up on its start after a restart of the PC: a scheduled task starts it
   within 10 minutes. Windows' own recovery settings only cover a crash
 

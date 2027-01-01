@@ -58,6 +58,49 @@ public sealed class DetectionEngineTests
     }
 
     [Fact]
+    public void Evaluate_OwnEncodedCommandIsNotReported_ButTheSameTextElsewhereIs()
+    {
+        const int ownId = 910_001;
+        const string encoded = "RwBlAHQALQBPAHcAbgBDAGgAZQBjAGsA";
+        OwnPowerShellCommands.Record(ownId, encoded);
+        var sample = CreateSuspiciousSnapshot();
+        var template = sample.Processes.Single(item => item.ProcessId == 42);
+        ProcessTelemetry PowerShell(int id, string command) => template with
+        {
+            ProcessId = id,
+            CommandLine = $"powershell.exe -NoProfile -EncodedCommand {command}"
+        };
+
+        string[] Reported(params ProcessTelemetry[] processes) =>
+            CreateEngine()
+                .Evaluate(
+                    sample with { Processes = processes },
+                    new AgentPolicy())
+                .Findings
+                .Where(finding => finding.RuleId == "RS-EXEC-001")
+                .Select(finding => finding.EntityId)
+                .ToArray();
+
+        Assert.Empty(Reported(PowerShell(ownId, encoded)));
+        // the same text in another process, and another command that got the same process id
+        Assert.Equal(["910002"], Reported(PowerShell(910_002, encoded)));
+        Assert.Equal(["910001"], Reported(PowerShell(ownId, "SQBFAFgA")));
+        Assert.Equal(["910001"], Reported(PowerShell(ownId, encoded + "AAAA")));
+    }
+
+    [Fact]
+    public void OwnPowerShellCommands_AreForgottenAfterTenMinutes()
+    {
+        var start = DateTimeOffset.UtcNow;
+        OwnPowerShellCommands.Record(910_003, "RwBlAHQA", start);
+
+        Assert.True(OwnPowerShellCommands.IsOwn(
+            910_003, "powershell.exe -enc RwBlAHQA", start.AddMinutes(9)));
+        Assert.False(OwnPowerShellCommands.IsOwn(
+            910_003, "powershell.exe -enc RwBlAHQA", start.AddMinutes(11)));
+    }
+
+    [Fact]
     public void AssessProcess_AccumulatesMatchedRuleWeights()
     {
         var snapshot = CreateSuspiciousSnapshot();
